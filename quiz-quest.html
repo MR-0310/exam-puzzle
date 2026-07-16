@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quiz Quest — Play. Score. Level Up.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&family=Nunito:wght@400;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F3F5FF;
+    --bg-deep: #E9ECFF;
+    --card: #FFFFFF;
+    --ink: #2B2250;
+    --ink-soft: #6B6390;
+    --gold: #FFB627;
+    --gold-deep: #E89A00;
+    --coral: #FF6B6B;
+    --coral-deep: #E14C4C;
+    --mint: #21B8A5;
+    --mint-deep: #159485;
+    --sky: #6C8CFF;
+    --sky-deep: #4A6BEF;
+    --shadow: 0 10px 30px rgba(43,34,80,0.12);
+    --shadow-lg: 0 20px 50px rgba(43,34,80,0.18);
+    --radius: 22px;
+    --font-display: 'Baloo 2', system-ui, sans-serif;
+    --font-body: 'Nunito', system-ui, sans-serif;
+    --font-mono: 'Space Mono', monospace;
+  }
+
+  *{box-sizing: border-box;}
+  html,body{
+    margin:0; padding:0; min-height:100%;
+    background:
+      radial-gradient(circle at 10% 10%, rgba(108,140,255,0.10), transparent 40%),
+      radial-gradient(circle at 90% 20%, rgba(255,182,39,0.12), transparent 40%),
+      radial-gradient(circle at 50% 100%, rgba(33,184,165,0.10), transparent 45%),
+      var(--bg);
+    font-family: var(--font-body);
+    color: var(--ink);
+  }
+  body{ min-height:100vh; }
+
+  h1,h2,h3,.display{ font-family: var(--font-display); font-weight:700; letter-spacing:0.2px; }
+
+  button{ font-family: var(--font-body); cursor:pointer; }
+  button:focus-visible, input:focus-visible, [tabindex]:focus-visible{
+    outline: 3px solid var(--sky); outline-offset: 2px;
+  }
+
+  .app{ max-width: 900px; margin: 0 auto; padding: 28px 20px 80px; }
+
+  /* ---------- Top brand bar ---------- */
+  .brandbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom: 26px; }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand .spark{ font-size: 28px; display:inline-block; animation: floaty 3.2s ease-in-out infinite; }
+  .brand span.title{ font-size: 22px; font-weight:800; }
+  .brand span.title b{ color: var(--sky-deep); }
+  @keyframes floaty{ 0%,100%{ transform: translateY(0) rotate(-4deg);} 50%{ transform: translateY(-6px) rotate(4deg);} }
+
+  /* ---------- Screens ---------- */
+  .screen{ display:none; }
+  .screen.active{ display:block; animation: fadein .35s ease; }
+  @keyframes fadein{ from{opacity:0; transform: translateY(6px);} to{opacity:1; transform:translateY(0);} }
+
+  /* ---------- Hero ---------- */
+  .hero{ text-align:center; padding: 18px 10px 30px; }
+  .hero h1{ font-size: clamp(32px, 6vw, 52px); margin: 0 0 8px; line-height:1.05; }
+  .hero h1 .accent{ color: var(--gold-deep); }
+  .hero p{ font-size: 17px; color: var(--ink-soft); max-width: 480px; margin: 0 auto; }
+
+  /* ---------- Cards / grid ---------- */
+  .grid2{ display:grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 22px; }
+  @media (max-width: 680px){ .grid2{ grid-template-columns: 1fr; } }
+
+  .card{ background: var(--card); border-radius: var(--radius); padding: 22px; box-shadow: var(--shadow); border: 2px solid transparent; }
+  .card h3{ font-size: 20px; margin: 0 0 6px; }
+  .card p.hint{ color: var(--ink-soft); font-size: 14px; margin: 0 0 14px; }
+  .card.upload{ border-color: rgba(108,140,255,0.25); }
+  .card.demo{ border-color: rgba(255,182,39,0.3); }
+
+  .filebtn{ display:inline-flex; align-items:center; gap:8px; background: var(--sky); color:#fff; border:none; border-radius: 999px; padding: 12px 20px; font-weight:800; font-size:15px; box-shadow: 0 8px 18px rgba(108,140,255,0.4); transition: transform .15s ease; }
+  .filebtn:hover{ transform: translateY(-2px); }
+  input[type=file]{ display:none; }
+
+  .btn{ border:none; border-radius: 999px; padding: 12px 22px; font-weight:800; font-size:15px; transition: transform .15s ease, box-shadow .15s ease; }
+  .btn:hover{ transform: translateY(-2px); }
+  .btn-gold{ background: var(--gold); color:#4A2E00; box-shadow: 0 8px 18px rgba(255,182,39,0.45); }
+  .btn-mint{ background: var(--mint); color:#fff; box-shadow: 0 8px 18px rgba(33,184,165,0.4); }
+  .btn-sky{ background: var(--sky); color:#fff; box-shadow: 0 8px 18px rgba(108,140,255,0.4); }
+  .btn-coral{ background: var(--coral); color:#fff; box-shadow: 0 8px 18px rgba(255,107,107,0.4); }
+  .btn-outline{ background: transparent; color: var(--ink); border: 2px solid #DCE0FA; box-shadow:none; }
+  .btn-outline:hover{ border-color: var(--sky); }
+  .btn[disabled]{ opacity:0.45; cursor:not-allowed; transform:none; box-shadow:none; }
+  .btn-row{ display:flex; gap:12px; flex-wrap:wrap; margin-top: 10px; }
+  .link-btn{ background:none; border:none; color: var(--sky-deep); font-weight:700; text-decoration: underline; font-size: 14px; padding:4px 0; }
+
+  .banklabel{ font-family: var(--font-mono); font-size: 13px; color: var(--ink-soft); margin-top: 10px; }
+  .banklabel b{ color: var(--ink); }
+
+  .errbox{ background: #FFF0F0; border: 2px solid var(--coral); color: var(--coral-deep); border-radius: 14px; padding: 10px 14px; font-size: 14px; margin-top: 10px; display:none; }
+  .errbox.show{ display:block; }
+
+  /* ---------- How it works strip ---------- */
+  .trailstrip{ display:flex; justify-content:space-between; align-items:flex-start; margin-top: 46px; position:relative; }
+  .trailstrip::before{ content:""; position:absolute; top:19px; left:6%; right:6%; height:3px; background: repeating-linear-gradient(90deg, #D6DBFA 0 10px, transparent 10px 18px); z-index:0; }
+  .trailstep{ position:relative; z-index:1; text-align:center; width: 25%; }
+  .trailstep .dot{ width:40px; height:40px; border-radius:50%; background: var(--card); border: 3px solid var(--sky); color:var(--sky-deep); font-family: var(--font-mono); font-weight:700; display:flex; align-items:center; justify-content:center; margin: 0 auto 8px; }
+  .trailstep p{ font-size: 13px; margin:0; color: var(--ink-soft); }
+  @media (max-width:680px){ .trailstrip{ flex-wrap:wrap; gap: 16px 0;} .trailstep{ width:48%;} .trailstrip::before{ display:none;} }
+
+  /* ---------- Manual add panel ---------- */
+  details.manual{ margin-top: 26px; background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow); padding: 4px 22px; }
+  details.manual summary{ cursor:pointer; padding: 16px 0; font-weight:800; font-size: 17px; list-style:none; display:flex; align-items:center; gap:8px; }
+  details.manual summary::-webkit-details-marker{ display:none; }
+  details.manual summary::before{ content:"✏️"; }
+  .manual-body{ padding-bottom: 20px; }
+  .field{ margin-bottom: 14px; }
+  .field label{ display:block; font-size: 13px; font-weight:700; color: var(--ink-soft); margin-bottom:5px; }
+  .field input[type=text], .field input[type=number], .field textarea, select{
+    width:100%; border:2px solid #E4E7FA; border-radius: 12px; padding: 10px 12px; font-family: var(--font-body); font-size: 15px; background:#FBFBFF; color: var(--ink);
+  }
+  .field input:focus, .field textarea:focus, select:focus{ border-color: var(--sky); outline:none; }
+  .typeselect{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom: 16px; }
+  .typeselect button{ border:2px solid #E4E7FA; background:#fff; border-radius: 999px; padding:8px 16px; font-weight:700; font-size:14px; color: var(--ink-soft); }
+  .typeselect button.active{ border-color: var(--sky); background: rgba(108,140,255,0.12); color: var(--sky-deep); }
+  .optrow{ display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+  .optrow input[type=radio]{ width:18px; height:18px; accent-color: var(--mint); }
+  .pairrow{ display:flex; gap:8px; margin-bottom:8px; }
+  .addrow-btn{ background:none; border:2px dashed #D6DBFA; color: var(--ink-soft); border-radius:12px; padding:8px 14px; font-weight:700; font-size:13px; width:100%; }
+
+  /* ---------- Quiz HUD ---------- */
+  .hud{ display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom: 22px; flex-wrap:wrap; }
+  .hud .stat{ background: var(--card); border-radius: 16px; padding: 8px 16px; box-shadow: var(--shadow); font-family: var(--font-mono); font-weight:700; font-size: 15px; display:flex; align-items:center; gap:6px; }
+  .hud .stat.score{ color: var(--gold-deep); }
+  .hud .stat.streak{ color: var(--coral-deep); }
+
+  .trail{ display:flex; gap:6px; flex-wrap:wrap; justify-content:center; flex:1; }
+  .trail .node{ width:16px; height:16px; border-radius:50%; background:#DCE0FA; transition: all .25s ease; }
+  .trail .node.current{ background: var(--sky); transform: scale(1.3); box-shadow: 0 0 0 4px rgba(108,140,255,0.25); }
+  .trail .node.correct{ background: var(--mint); }
+  .trail .node.wrong{ background: var(--coral); }
+
+  /* ---------- Question card ---------- */
+  .qcard{ background: var(--card); border-radius: var(--radius); padding: 30px; box-shadow: var(--shadow-lg); position:relative; overflow:hidden; }
+  .eyebrow{ display:inline-block; font-family: var(--font-mono); font-size: 12px; font-weight:700; letter-spacing: 1px; color: var(--sky-deep); background: rgba(108,140,255,0.12); padding: 5px 12px; border-radius: 999px; margin-bottom: 14px; }
+  .qtext{ font-size: 21px; font-weight:700; line-height:1.4; margin: 0 0 22px; font-family: var(--font-display); }
+  .points-tag{ float:right; font-family: var(--font-mono); font-size:13px; color: var(--gold-deep); font-weight:700; }
+
+  .options{ display:grid; gap:10px; }
+  .opt{ text-align:left; background:#FBFBFF; border:2px solid #E4E7FA; border-radius:14px; padding: 14px 16px; font-size:16px; font-weight:700; color: var(--ink); transition: all .15s ease; }
+  .opt:hover:not(:disabled){ border-color: var(--sky); background: rgba(108,140,255,0.06); }
+  .opt.selected{ border-color: var(--sky); background: rgba(108,140,255,0.12); }
+  .opt.correct{ border-color: var(--mint); background: rgba(33,184,165,0.14); }
+  .opt.wrong{ border-color: var(--coral); background: rgba(255,107,107,0.14); }
+  .opt:disabled{ cursor:default; }
+
+  .matchgrid{ display:grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; }
+  .matchcol .mitem{ width:100%; margin-bottom:10px; background:#FBFBFF; border:2px solid #E4E7FA; border-radius: 14px; padding:12px 14px; font-weight:700; font-size:15px; text-align:left; }
+  .matchcol .mitem.picked{ border-color: var(--sky); background: rgba(108,140,255,0.12); }
+  .matchcol .mitem.locked{ border-color: var(--mint); background: rgba(33,184,165,0.14); color: var(--mint-deep); }
+  .matchcol .mitem.shake{ animation: shake .4s ease; border-color: var(--coral); }
+  .matchcol .mitem:disabled{ cursor:default; }
+  @keyframes shake{ 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+
+  .fill-sentence{ font-size: 20px; line-height: 2.4; font-weight:700; font-family: var(--font-display); }
+  .fill-input{ border:none; border-bottom: 3px solid var(--sky); background: rgba(108,140,255,0.08); border-radius: 8px 8px 0 0; padding: 4px 10px; font-size: 18px; font-family: var(--font-mono); width: 160px; text-align:center; color: var(--ink); }
+  .fill-input:focus{ outline:none; border-color: var(--gold-deep); }
+  .fill-standalone{ margin-top: 16px; }
+
+  .puzzle-hint{ color: var(--ink-soft); font-size:14px; margin: -12px 0 18px; }
+  .puzzle-row{ display:flex; gap:8px; flex-wrap:wrap; min-height: 54px; align-items:center; }
+  .puzzle-row.slots{ border: 2px dashed #D6DBFA; border-radius:14px; padding: 10px; margin-bottom:18px; }
+  .chip{ background: var(--gold); color:#4A2E00; border:none; border-radius: 12px; width:44px; height:44px; font-family: var(--font-mono); font-weight:700; font-size:18px; box-shadow: 0 4px 10px rgba(255,182,39,0.4); transition: transform .1s ease; }
+  .chip:hover:not(:disabled){ transform: translateY(-2px); }
+  .chip:disabled{ opacity:0.25; }
+  .chip.assembled{ background: var(--sky); color:#fff; box-shadow: 0 4px 10px rgba(108,140,255,0.4); }
+
+  .qactions{ display:flex; align-items:center; justify-content:space-between; margin-top: 26px; flex-wrap:wrap; gap:10px; }
+
+  .feedback{ margin-top: 18px; padding: 14px 18px; border-radius: 14px; font-weight:700; font-size:15px; display:none; align-items:center; gap:8px; }
+  .feedback.show{ display:flex; animation: popin .3s ease; }
+  .feedback.correct{ background: rgba(33,184,165,0.15); color: var(--mint-deep); }
+  .feedback.wrong{ background: rgba(255,107,107,0.15); color: var(--coral-deep); }
+  @keyframes popin{ from{ transform: scale(0.9); opacity:0;} to{ transform:scale(1); opacity:1;} }
+
+  /* ---------- Results ---------- */
+  .results-hero{ text-align:center; padding: 10px 0 20px; }
+  .stars{ font-size: 44px; letter-spacing: 6px; margin-bottom: 6px; }
+  .bigscore{ font-family: var(--font-mono); font-size: 40px; font-weight:700; color: var(--gold-deep); }
+  .bigscore span{ font-size:18px; color: var(--ink-soft); }
+  .results-msg{ font-size: 19px; font-weight:700; margin: 6px 0 4px; }
+
+  .vault{ margin-top: 30px; }
+  .vault h3{ display:flex; align-items:center; gap:8px; }
+  .mistake-card{ background: var(--card); border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow); margin-bottom: 12px; }
+  .mistake-card .mq{ font-weight:700; margin-bottom: 8px; }
+  .mistake-card .row{ font-size: 14px; margin-bottom:2px; }
+  .mistake-card .yours{ color: var(--coral-deep); text-decoration: line-through; }
+  .mistake-card .correctans{ color: var(--mint-deep); font-weight:700; }
+  .allcorrect{ text-align:center; color: var(--mint-deep); font-weight:700; padding: 20px; }
+
+  .confetti-layer{ position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index: 999; }
+  .confetti-bit{ position:absolute; top:-20px; width:10px; height:14px; opacity:0.9; animation: fall linear forwards; }
+  @keyframes fall{ to{ transform: translateY(110vh) rotate(360deg); opacity:0.3; } }
+
+  @media (prefers-reduced-motion: reduce){
+    .brand .spark, .feedback.show, .screen.active, .chip:hover, .filebtn:hover, .btn:hover{ animation:none !important; transform:none !important; }
+    .confetti-bit{ display:none; }
+  }
+
+  footer.note{ text-align:center; color: var(--ink-soft); font-size:13px; margin-top: 50px; }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="brandbar">
+    <div class="brand"><span class="spark">⚡</span><span class="title">Quiz <b>Quest</b></span></div>
+    <div id="homeLinkWrap" style="display:none;"><button class="link-btn" onclick="goHome()">⟵ Back to start</button></div>
+  </div>
+
+  <!-- ============ HOME SCREEN ============ -->
+  <section class="screen active" id="screen-home">
+    <div class="hero">
+      <h1>Turn any topic into a <span class="accent">playful quest.</span></h1>
+      <p>Upload your questions or try the demo pack — mix multiple choice, matching, fill‑in‑the‑blank and word puzzles into one motivating round.</p>
+    </div>
+
+    <div class="grid2">
+      <div class="card upload">
+        <h3>📤 Upload your questions</h3>
+        <p class="hint">Bring a JSON file with your own MCQ, match, fill‑blank and puzzle questions.</p>
+        <label class="filebtn">📁 Choose JSON file<input type="file" id="fileInput" accept=".json,application/json" /></label>
+        <div class="btn-row"><button class="link-btn" onclick="downloadTemplate()">Download a sample template ↓</button></div>
+        <div class="errbox" id="uploadErr"></div>
+      </div>
+      <div class="card demo">
+        <h3>🎮 Try the demo pack</h3>
+        <p class="hint">No questions ready yet? Load a sample round covering all four question types instantly.</p>
+        <button class="btn btn-gold" onclick="loadDemo()">Load demo pack</button>
+      </div>
+    </div>
+
+    <div class="banklabel" id="bankLabel">Your quiz bank is empty — upload, load the demo, or add a question below.</div>
+    <div class="btn-row">
+      <button class="btn btn-mint" id="startBtn" disabled onclick="startFullQuiz()">🚀 Start the quest</button>
+      <button class="btn btn-outline" id="clearBtn" onclick="clearBank()">Clear bank</button>
+    </div>
+
+    <div class="trailstrip">
+      <div class="trailstep"><div class="dot">1</div><p>Upload or add questions</p></div>
+      <div class="trailstep"><div class="dot">2</div><p>Play the mixed round</p></div>
+      <div class="trailstep"><div class="dot">3</div><p>Earn points &amp; streaks</p></div>
+      <div class="trailstep"><div class="dot">4</div><p>Review &amp; retry mistakes</p></div>
+    </div>
+
+    <details class="manual">
+      <summary>Add a question manually</summary>
+      <div class="manual-body">
+        <div class="typeselect" id="typeSelect">
+          <button type="button" class="active" data-type="mcq">Multiple Choice</button>
+          <button type="button" data-type="match">Match the Pairs</button>
+          <button type="button" data-type="fill">Fill the Blank</button>
+          <button type="button" data-type="puzzle">Word Puzzle</button>
+        </div>
+
+        <div id="form-mcq" class="typeform">
+          <div class="field"><label>Question</label><textarea id="mcq-q" rows="2" placeholder="e.g. What does CPU stand for?"></textarea></div>
+          <div class="field"><label>Options (mark the correct one)</label>
+            <div class="optrow"><input type="radio" name="mcqCorrect" value="0" checked><input type="text" class="mcq-opt" placeholder="Option 1"></div>
+            <div class="optrow"><input type="radio" name="mcqCorrect" value="1"><input type="text" class="mcq-opt" placeholder="Option 2"></div>
+            <div class="optrow"><input type="radio" name="mcqCorrect" value="2"><input type="text" class="mcq-opt" placeholder="Option 3"></div>
+            <div class="optrow"><input type="radio" name="mcqCorrect" value="3"><input type="text" class="mcq-opt" placeholder="Option 4"></div>
+          </div>
+          <div class="field" style="max-width:140px;"><label>Points</label><input type="number" id="mcq-pts" value="10" min="1"></div>
+          <button class="btn btn-sky" onclick="addManual('mcq')">+ Add to quiz bank</button>
+        </div>
+
+        <div id="form-match" class="typeform" style="display:none;">
+          <div class="field"><label>Question / instruction</label><textarea id="match-q" rows="2" placeholder="e.g. Match the language to its use"></textarea></div>
+          <div class="field"><label>Pairs</label>
+            <div id="matchPairs">
+              <div class="pairrow"><input type="text" class="match-left" placeholder="Left item"><input type="text" class="match-right" placeholder="Right match"></div>
+              <div class="pairrow"><input type="text" class="match-left" placeholder="Left item"><input type="text" class="match-right" placeholder="Right match"></div>
+              <div class="pairrow"><input type="text" class="match-left" placeholder="Left item"><input type="text" class="match-right" placeholder="Right match"></div>
+            </div>
+            <button type="button" class="addrow-btn" onclick="addPairRow()">+ Add another pair</button>
+          </div>
+          <div class="field" style="max-width:140px;"><label>Points</label><input type="number" id="match-pts" value="15" min="1"></div>
+          <button class="btn btn-sky" onclick="addManual('match')">+ Add to quiz bank</button>
+        </div>
+
+        <div id="form-fill" class="typeform" style="display:none;">
+          <div class="field"><label>Question (use ___ to mark the blank)</label><textarea id="fill-q" rows="2" placeholder="e.g. The ___ is the brain of the computer."></textarea></div>
+          <div class="field"><label>Accepted answer(s), comma separated</label><input type="text" id="fill-ans" placeholder="e.g. CPU, processor"></div>
+          <div class="field" style="max-width:140px;"><label>Points</label><input type="number" id="fill-pts" value="10" min="1"></div>
+          <button class="btn btn-sky" onclick="addManual('fill')">+ Add to quiz bank</button>
+        </div>
+
+        <div id="form-puzzle" class="typeform" style="display:none;">
+          <div class="field"><label>Clue / prompt</label><textarea id="puzzle-q" rows="2" placeholder="e.g. Repeats code until a condition is false"></textarea></div>
+          <div class="field"><label>Answer word (single word, letters only)</label><input type="text" id="puzzle-ans" placeholder="e.g. LOOP"></div>
+          <div class="field" style="max-width:140px;"><label>Points</label><input type="number" id="puzzle-pts" value="10" min="1"></div>
+          <button class="btn btn-sky" onclick="addManual('puzzle')">+ Add to quiz bank</button>
+        </div>
+        <div class="errbox" id="manualErr"></div>
+      </div>
+    </details>
+
+    <footer class="note">Your questions stay in this browser tab only — nothing is uploaded anywhere.</footer>
+  </section>
+
+  <!-- ============ QUIZ SCREEN ============ -->
+  <section class="screen" id="screen-quiz">
+    <div class="hud">
+      <div class="stat score">🪙 <span id="hudScore">0</span> pts</div>
+      <div class="trail" id="hudTrail"></div>
+      <div class="stat streak">🔥 x<span id="hudStreak">0</span></div>
+    </div>
+
+    <div class="qcard">
+      <span class="points-tag" id="qPoints"></span>
+      <div class="eyebrow" id="qEyebrow">QUESTION</div>
+      <div id="qBody"><!-- rendered per type --></div>
+
+      <div class="feedback" id="feedback"></div>
+
+      <div class="qactions">
+        <button class="link-btn" id="revealBtn" onclick="revealAnswer()">Not sure? Reveal answer</button>
+        <div class="btn-row" style="margin:0;">
+          <button class="btn btn-mint" id="submitBtn" onclick="submitAnswer()" disabled>Submit answer</button>
+          <button class="btn btn-sky" id="nextBtn" style="display:none;" onclick="nextQuestion()">Next question →</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS SCREEN ============ -->
+  <section class="screen" id="screen-results">
+    <div class="results-hero">
+      <div class="stars" id="resStars"></div>
+      <div class="bigscore"><span id="resScore">0</span> <span>/ <span id="resTotal">0</span> pts</span></div>
+      <p class="results-msg" id="resMsg"></p>
+      <p id="resSub" style="color:var(--ink-soft); font-size:14px;"></p>
+    </div>
+
+    <div class="btn-row" style="justify-content:center;">
+      <button class="btn btn-coral" id="retryBtn" onclick="retryMistakes()">🔁 Retry mistakes</button>
+      <button class="btn btn-gold" onclick="playAgainFull()">🔄 Play full set again</button>
+      <button class="btn btn-outline" onclick="goHome()">🏠 New question set</button>
+    </div>
+
+    <div class="vault">
+      <h3>🗝️ Mistake Vault</h3>
+      <div id="vaultList"></div>
+    </div>
+  </section>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------------- Sample template & demo data ----------------
+  const SAMPLE_TEMPLATE = {
+    mcq: [
+      { question: "What does CPU stand for?", options: ["Central Processing Unit","Computer Personal Unit","Central Program Utility","Core Processing Unit"], answerIndex: 0, points: 10 }
+    ],
+    match: [
+      { question: "Match the language to what it controls", pairs: [ {left:"HTML", right:"Structure"}, {left:"CSS", right:"Style"}, {left:"JS", right:"Behavior"} ], points: 15 }
+    ],
+    fill: [
+      { question: "The ___ is the brain of the computer.", answers: ["CPU","processor"], points: 10 }
+    ],
+    puzzle: [
+      { question: "Unscramble this programming term — it repeats code until a condition is false", answer: "LOOP", points: 10 }
+    ]
+  };
+
+  const DEMO_BANK = {
+    mcq: [
+      { question:"Which planet is known as the Red Planet?", options:["Venus","Mars","Jupiter","Saturn"], answerIndex:1, points:10 },
+      { question:"What is the time complexity of binary search?", options:["O(n)","O(n log n)","O(log n)","O(1)"], answerIndex:2, points:10 },
+      { question:"Which keyword declares a constant in JavaScript?", options:["var","let","const","static"], answerIndex:2, points:10 }
+    ],
+    match: [
+      { question:"Match each language to what it mainly controls on a webpage", pairs:[ {left:"HTML", right:"Structure"}, {left:"CSS", right:"Style"}, {left:"JavaScript", right:"Behavior"} ], points:15 },
+      { question:"Match the country to its capital", pairs:[ {left:"India", right:"New Delhi"}, {left:"Japan", right:"Tokyo"}, {left:"Egypt", right:"Cairo"}, {left:"Canada", right:"Ottawa"} ], points:20 }
+    ],
+    fill: [
+      { question:"A function that calls itself is called a ___ function.", answers:["recursive"], points:10 },
+      { question:"The ___ is the powerhouse of the cell.", answers:["mitochondria","mitochondrion"], points:10 }
+    ],
+    puzzle: [
+      { question:"Unscramble this word — a set of rules a computer follows to solve a problem", answer:"ALGORITHM", points:15 },
+      { question:"Unscramble this word — the natural satellite of Earth", answer:"MOON", points:10 }
+    ]
+  };
+
+  // ---------------- State ----------------
+  let bank = { mcq:[], match:[], fill:[], puzzle:[] };
+  let queue = [];
+  let current = 0;
+  let score = 0;
+  let totalPossible = 0;
+  let streak = 0;
+  let mistakes = [];
+  let answered = false;
+  let lastFullQueueSource = null; // remembers bank snapshot for "play again"
+
+  // per-question interactive state
+  let mcqSelected = null;
+  let matchState = null;
+  let puzzleState = null;
+
+  // ---------------- Utilities ----------------
+  function escapeHtml(str){
+    return String(str).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  }
+  function shuffle(arr){
+    const a = arr.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j = Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+  function showScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    document.getElementById('homeLinkWrap').style.display = (id==='screen-home') ? 'none' : 'block';
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+  function countBank(){
+    return bank.mcq.length + bank.match.length + bank.fill.length + bank.puzzle.length;
+  }
+  function updateBankLabel(){
+    const n = countBank();
+    const label = document.getElementById('bankLabel');
+    const startBtn = document.getElementById('startBtn');
+    if(n===0){
+      label.innerHTML = "Your quiz bank is empty — upload, load the demo, or add a question below.";
+      startBtn.disabled = true;
+    } else {
+      label.innerHTML = `Quiz bank ready: <b>${bank.mcq.length}</b> MCQ · <b>${bank.match.length}</b> Match · <b>${bank.fill.length}</b> Fill‑blank · <b>${bank.puzzle.length}</b> Puzzle`;
+      startBtn.disabled = false;
+    }
+  }
+  function downloadTemplate(){
+    const blob = new Blob([JSON.stringify(SAMPLE_TEMPLATE, null, 2)], {type:'application/json'});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'quiz-quest-template.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    URL.revokeObjectURL(url);
+  }
+
+  // ---------------- Upload handling ----------------
+  document.getElementById('fileInput').addEventListener('change', function(e){
+    const file = e.target.files[0];
+    const errBox = document.getElementById('uploadErr');
+    errBox.classList.remove('show');
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = function(evt){
+      try{
+        const data = JSON.parse(evt.target.result);
+        let added = 0;
+        ['mcq','match','fill','puzzle'].forEach(type=>{
+          if(Array.isArray(data[type])){
+            data[type].forEach(q=>{
+              const norm = normalizeQuestion(type, q);
+              if(norm){ bank[type].push(norm); added++; }
+            });
+          }
+        });
+        if(added===0){
+          errBox.textContent = "No valid questions found in that file — check the sample template format.";
+          errBox.classList.add('show');
+        } else {
+          updateBankLabel();
+        }
+      }catch(err){
+        errBox.textContent = "Couldn't read that file — make sure it's valid JSON.";
+        errBox.classList.add('show');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+
+  function normalizeQuestion(type, q){
+    if(!q || typeof q !== 'object') return null;
+    const points = (typeof q.points === 'number' && q.points > 0) ? q.points : 10;
+    if(type === 'mcq'){
+      if(!q.question || !Array.isArray(q.options) || q.options.length < 2) return null;
+      const idx = (typeof q.answerIndex === 'number') ? q.answerIndex : 0;
+      if(idx < 0 || idx >= q.options.length) return null;
+      return { question: String(q.question), options: q.options.map(String), answerIndex: idx, points };
+    }
+    if(type === 'match'){
+      if(!q.question || !Array.isArray(q.pairs) || q.pairs.length < 2) return null;
+      const pairs = q.pairs.filter(p=>p && p.left && p.right).map(p=>({left:String(p.left), right:String(p.right)}));
+      if(pairs.length < 2) return null;
+      return { question: String(q.question), pairs, points };
+    }
+    if(type === 'fill'){
+      if(!q.question) return null;
+      let answers = q.answers || q.answer;
+      if(!answers) return null;
+      if(typeof answers === 'string') answers = [answers];
+      if(!Array.isArray(answers) || answers.length===0) return null;
+      return { question: String(q.question), answers: answers.map(String), points };
+    }
+    if(type === 'puzzle'){
+      if(!q.question || !q.answer) return null;
+      return { question: String(q.question), answer: String(q.answer), hint: q.hint ? String(q.hint) : '', points };
+    }
+    return null;
+  }
+
+  function loadDemo(){
+    ['mcq','match','fill','puzzle'].forEach(type=>{
+      DEMO_BANK[type].forEach(q=> bank[type].push(normalizeQuestion(type,q)));
+    });
+    updateBankLabel();
+  }
+
+  function clearBank(){
+    bank = { mcq:[], match:[], fill:[], puzzle:[] };
+    updateBankLabel();
+  }
+
+  // ---------------- Manual add form ----------------
+  document.getElementById('typeSelect').addEventListener('click', function(e){
+    const btn = e.target.closest('button[data-type]');
+    if(!btn) return;
+    document.querySelectorAll('#typeSelect button').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.typeform').forEach(f=>f.style.display='none');
+    document.getElementById('form-'+btn.dataset.type).style.display='block';
+  });
+
+  function addPairRow(){
+    const wrap = document.getElementById('matchPairs');
+    const row = document.createElement('div');
+    row.className='pairrow';
+    row.innerHTML = '<input type="text" class="match-left" placeholder="Left item"><input type="text" class="match-right" placeholder="Right match">';
+    wrap.appendChild(row);
+  }
+
+  function addManual(type){
+    const errBox = document.getElementById('manualErr');
+    errBox.classList.remove('show');
+    let q = null;
+    if(type==='mcq'){
+      const question = document.getElementById('mcq-q').value.trim();
+      const opts = Array.from(document.querySelectorAll('.mcq-opt')).map(i=>i.value.trim());
+      const correctIdx = parseInt(document.querySelector('input[name=mcqCorrect]:checked').value, 10);
+      const pts = parseInt(document.getElementById('mcq-pts').value,10) || 10;
+      const filledOpts = opts.filter(o=>o.length>0);
+      if(!question || filledOpts.length < 2 || !opts[correctIdx]){
+        errBox.textContent = "Add a question and at least 2 options, with the correct one filled in."; errBox.classList.add('show'); return;
+      }
+      q = normalizeQuestion('mcq', {question, options: opts.filter(o=>o.length>0), answerIndex: opts.filter(o=>o.length>0).indexOf(opts[correctIdx]), points: pts});
+    }
+    if(type==='match'){
+      const question = document.getElementById('match-q').value.trim();
+      const lefts = Array.from(document.querySelectorAll('.match-left')).map(i=>i.value.trim());
+      const rights = Array.from(document.querySelectorAll('.match-right')).map(i=>i.value.trim());
+      const pairs = [];
+      for(let i=0;i<lefts.length;i++){ if(lefts[i] && rights[i]) pairs.push({left:lefts[i], right:rights[i]}); }
+      const pts = parseInt(document.getElementById('match-pts').value,10) || 15;
+      if(!question || pairs.length < 2){ errBox.textContent = "Add an instruction and at least 2 complete pairs."; errBox.classList.add('show'); return; }
+      q = normalizeQuestion('match', {question, pairs, points: pts});
+    }
+    if(type==='fill'){
+      const question = document.getElementById('fill-q').value.trim();
+      const ansRaw = document.getElementById('fill-ans').value.trim();
+      const pts = parseInt(document.getElementById('fill-pts').value,10) || 10;
+      if(!question || !ansRaw){ errBox.textContent = "Add a question and at least one accepted answer."; errBox.classList.add('show'); return; }
+      q = normalizeQuestion('fill', {question, answers: ansRaw.split(',').map(s=>s.trim()).filter(Boolean), points: pts});
+    }
+    if(type==='puzzle'){
+      const question = document.getElementById('puzzle-q').value.trim();
+      const answer = document.getElementById('puzzle-ans').value.trim();
+      const pts = parseInt(document.getElementById('puzzle-pts').value,10) || 10;
+      if(!question || !answer){ errBox.textContent = "Add a clue and an answer word."; errBox.classList.add('show'); return; }
+      q = normalizeQuestion('puzzle', {question, answer, points: pts});
+    }
+    if(!q){ errBox.textContent = "Something's missing — please check the fields."; errBox.classList.add('show'); return; }
+    bank[type].push(q);
+    updateBankLabel();
+    errBox.textContent = "Added! ✅"; errBox.classList.add('show'); errBox.style.color = 'var(--mint-deep)'; errBox.style.borderColor='var(--mint)'; errBox.style.background='rgba(33,184,165,0.1)';
+    setTimeout(()=>errBox.classList.remove('show'), 1800);
+  }
+
+  // ---------------- Quiz engine ----------------
+  function buildQueueFromBank(b){
+    let q = [];
+    b.mcq.forEach(d=>q.push({type:'mcq', data:d}));
+    b.match.forEach(d=>q.push({type:'match', data:d}));
+    b.fill.forEach(d=>q.push({type:'fill', data:d}));
+    b.puzzle.forEach(d=>q.push({type:'puzzle', data:d}));
+    return shuffle(q);
+  }
+
+  function startFullQuiz(){
+    lastFullQueueSource = JSON.parse(JSON.stringify(bank));
+    runQuiz(buildQueueFromBank(bank));
+  }
+
+  function playAgainFull(){
+    if(!lastFullQueueSource) return goHome();
+    runQuiz(buildQueueFromBank(lastFullQueueSource));
+  }
+
+  function retryMistakes(){
+    const missed = mistakes.map(m=>({type:m.type, data:m.origData}));
+    if(missed.length===0) return;
+    runQuiz(shuffle(missed));
+  }
+
+  function runQuiz(q){
+    queue = q;
+    current = 0; score = 0; streak = 0; mistakes = [];
+    totalPossible = queue.reduce((sum,item)=> sum + (item.data.points||10), 0);
+    buildTrail();
+    showScreen('screen-quiz');
+    renderCurrentQuestion();
+  }
+
+  function buildTrail(){
+    const trail = document.getElementById('hudTrail');
+    trail.innerHTML = '';
+    queue.forEach((item,i)=>{
+      const d = document.createElement('div');
+      d.className = 'node';
+      d.id = 'node-'+i;
+      trail.appendChild(d);
+    });
+  }
+  function updateTrail(){
+    queue.forEach((item,i)=>{
+      const el = document.getElementById('node-'+i);
+      el.classList.remove('current','correct','wrong');
+      if(i === current) el.classList.add('current');
+      if(item.result === 'correct') el.classList.add('correct');
+      if(item.result === 'wrong') el.classList.add('wrong');
+    });
+  }
+  function updateHud(){
+    document.getElementById('hudScore').textContent = score;
+    document.getElementById('hudStreak').textContent = streak;
+    updateTrail();
+  }
+
+  const EYEBROW = { mcq:'MULTIPLE CHOICE', match:'MATCH IT', fill:'FILL THE GAP', puzzle:'WORD PUZZLE' };
+
+  function renderCurrentQuestion(){
+    answered = false;
+    mcqSelected = null; matchState = null; puzzleState = null;
+    const item = queue[current];
+    document.getElementById('qEyebrow').textContent = EYEBROW[item.type] + `  ·  Q${current+1}/${queue.length}`;
+    document.getElementById('qPoints').textContent = (item.data.points||10) + ' pts';
+    document.getElementById('feedback').className = 'feedback';
+    document.getElementById('feedback').innerHTML = '';
+    document.getElementById('submitBtn').style.display = 'inline-block';
+    document.getElementById('submitBtn').disabled = true;
+    document.getElementById('nextBtn').style.display = 'none';
+    document.getElementById('revealBtn').style.display = 'inline-block';
+    updateHud();
+
+    const body = document.getElementById('qBody');
+    if(item.type==='mcq') renderMcq(body, item.data);
+    if(item.type==='match') renderMatch(body, item.data);
+    if(item.type==='fill') renderFill(body, item.data);
+    if(item.type==='puzzle') renderPuzzle(body, item.data);
+  }
+
+  function renderMcq(body, q){
+    body.innerHTML = `<div class="qtext">${escapeHtml(q.question)}</div><div class="options" id="mcqOpts"></div>`;
+    const opts = document.getElementById('mcqOpts');
+    q.options.forEach((opt,i)=>{
+      const b = document.createElement('button');
+      b.className = 'opt'; b.type='button'; b.textContent = opt;
+      b.onclick = function(){
+        if(answered) return;
+        Array.from(opts.children).forEach(c=>c.classList.remove('selected'));
+        b.classList.add('selected');
+        mcqSelected = i;
+        document.getElementById('submitBtn').disabled = false;
+      };
+      opts.appendChild(b);
+    });
+  }
+
+  function renderMatch(body, q){
+    const rightShuffled = shuffle(q.pairs.map(p=>p.right));
+    body.innerHTML = `<div class="qtext">${escapeHtml(q.question)}</div>
+      <div class="matchgrid">
+        <div class="matchcol" id="matchLeft"></div>
+        <div class="matchcol" id="matchRight"></div>
+      </div>`;
+    matchState = { pairs: q.pairs, lockedLeft: new Set(), lockedRight: new Set(), pickedLeft: null, hadMistake:false, lockedCount:0 };
+    const leftCol = document.getElementById('matchLeft');
+    const rightCol = document.getElementById('matchRight');
+    q.pairs.forEach((p,i)=>{
+      const b = document.createElement('button');
+      b.className='mitem'; b.type='button'; b.textContent = p.left; b.dataset.idx = i;
+      b.onclick = ()=> pickLeft(i, b);
+      leftCol.appendChild(b);
+    });
+    rightShuffled.forEach((label)=>{
+      const b = document.createElement('button');
+      b.className='mitem'; b.type='button'; b.textContent = label; b.dataset.label = label;
+      b.onclick = ()=> pickRight(label, b);
+      rightCol.appendChild(b);
+    });
+  }
+  function pickLeft(i, el){
+    if(answered || matchState.lockedLeft.has(i)) return;
+    document.querySelectorAll('#matchLeft .mitem').forEach(c=>c.classList.remove('picked'));
+    el.classList.add('picked');
+    matchState.pickedLeft = i;
+  }
+  function pickRight(label, el){
+    if(answered || matchState.pickedLeft===null || matchState.lockedRight.has(label)) return;
+    const i = matchState.pickedLeft;
+    const correctRight = matchState.pairs[i].right;
+    const leftEl = document.querySelector(`#matchLeft .mitem[data-idx="${i}"]`);
+    if(label === correctRight){
+      leftEl.classList.remove('picked'); leftEl.classList.add('locked'); leftEl.disabled = true;
+      el.classList.add('locked'); el.disabled = true;
+      matchState.lockedLeft.add(i); matchState.lockedRight.add(label);
+      matchState.lockedCount++;
+      matchState.pickedLeft = null;
+      if(matchState.lockedCount === matchState.pairs.length){
+        document.getElementById('submitBtn').disabled = false;
+        document.getElementById('submitBtn').click();
+      }
+    } else {
+      matchState.hadMistake = true;
+      leftEl.classList.add('shake'); el.classList.add('shake');
+      setTimeout(()=>{ leftEl.classList.remove('shake','picked'); el.classList.remove('shake'); }, 420);
+      matchState.pickedLeft = null;
+    }
+  }
+
+  function renderFill(body, q){
+    const hasBlank = /_{2,}/.test(q.question);
+    let html;
+    if(hasBlank){
+      const parts = q.question.split(/_{2,}/);
+      html = `<div class="fill-sentence">` + parts.map(escapeHtml).join(`<input type="text" class="fill-input" id="fillInput" autocomplete="off" placeholder="?" />`) + `</div>`;
+    } else {
+      html = `<div class="qtext">${escapeHtml(q.question)}</div><div class="fill-standalone"><input type="text" class="fill-input" id="fillInput" autocomplete="off" placeholder="Type your answer" style="width:220px;" /></div>`;
+    }
+    body.innerHTML = html;
+    const input = document.getElementById('fillInput');
+    input.addEventListener('input', ()=>{
+      document.getElementById('submitBtn').disabled = input.value.trim().length===0;
+    });
+    input.addEventListener('keydown', (e)=>{ if(e.key==='Enter' && !document.getElementById('submitBtn').disabled) submitAnswer(); });
+    setTimeout(()=>input.focus(), 50);
+  }
+
+  function renderPuzzle(body, q){
+    const clean = q.answer.toUpperCase().replace(/[^A-Z0-9]/g,'');
+    const letters = clean.split('');
+    let scrambled = letters.slice();
+    let tries=0;
+    do{
+      scrambled = shuffle(scrambled);
+      tries++;
+    } while(scrambled.join('')===letters.join('') && tries<10 && letters.length>1);
+
+    puzzleState = {
+      answer: clean,
+      source: scrambled.map((ch,i)=>({char:ch, id:'s'+i, used:false})),
+      assembled: []
+    };
+    body.innerHTML = `<div class="qtext">${escapeHtml(q.question)}</div>` +
+      (q.hint ? `<div class="puzzle-hint">💡 ${escapeHtml(q.hint)}</div>` : '') +
+      `<div class="puzzle-row slots" id="puzzleSlots"></div>
+       <div class="puzzle-row" id="puzzleSource"></div>
+       <div class="btn-row"><button class="link-btn" type="button" onclick="clearPuzzle()">Clear</button></div>`;
+    drawPuzzle();
+  }
+  function drawPuzzle(){
+    const slots = document.getElementById('puzzleSlots');
+    const source = document.getElementById('puzzleSource');
+    slots.innerHTML = ''; source.innerHTML = '';
+    puzzleState.assembled.forEach(id=>{
+      const item = puzzleState.source.find(s=>s.id===id);
+      const b = document.createElement('button');
+      b.className='chip assembled'; b.type='button'; b.textContent = item.char;
+      b.onclick = ()=> removeFromAssembled(id);
+      slots.appendChild(b);
+    });
+    puzzleState.source.forEach(item=>{
+      const b = document.createElement('button');
+      b.className='chip'; b.type='button'; b.textContent = item.char; b.disabled = item.used;
+      b.onclick = ()=> addToAssembled(item.id);
+      source.appendChild(b);
+    });
+    document.getElementById('submitBtn').disabled = puzzleState.assembled.length !== puzzleState.source.length;
+  }
+  function addToAssembled(id){
+    if(answered) return;
+    const item = puzzleState.source.find(s=>s.id===id);
+    if(item.used) return;
+    item.used = true;
+    puzzleState.assembled.push(id);
+    drawPuzzle();
+  }
+  function removeFromAssembled(id){
+    if(answered) return;
+    puzzleState.assembled = puzzleState.assembled.filter(x=>x!==id);
+    puzzleState.source.find(s=>s.id===id).used = false;
+    drawPuzzle();
+  }
+  function clearPuzzle(){
+    if(answered) return;
+    puzzleState.assembled.forEach(id=> puzzleState.source.find(s=>s.id===id).used=false);
+    puzzleState.assembled = [];
+    drawPuzzle();
+  }
+
+  // ---------------- Answer evaluation ----------------
+  function submitAnswer(){
+    if(answered) return;
+    const item = queue[current];
+    let isCorrect = false, yourAnswer = '', correctAnswer = '';
+
+    if(item.type==='mcq'){
+      isCorrect = mcqSelected === item.data.answerIndex;
+      yourAnswer = item.data.options[mcqSelected];
+      correctAnswer = item.data.options[item.data.answerIndex];
+      document.querySelectorAll('#mcqOpts .opt').forEach((el,i)=>{
+        el.disabled = true;
+        if(i===item.data.answerIndex) el.classList.add('correct');
+        if(i===mcqSelected && !isCorrect) el.classList.add('wrong');
+      });
+    }
+    else if(item.type==='match'){
+      isCorrect = !matchState.hadMistake;
+      yourAnswer = isCorrect ? 'All pairs matched correctly' : 'Mismatched at least one pair';
+      correctAnswer = item.data.pairs.map(p=>`${p.left} → ${p.right}`).join(', ');
+    }
+    else if(item.type==='fill'){
+      const input = document.getElementById('fillInput');
+      const val = input.value.trim().toLowerCase();
+      yourAnswer = input.value.trim() || '(blank)';
+      isCorrect = item.data.answers.some(a=>a.trim().toLowerCase()===val);
+      correctAnswer = item.data.answers[0];
+      input.disabled = true;
+    }
+    else if(item.type==='puzzle'){
+      const assembledStr = puzzleState.assembled.map(id=>puzzleState.source.find(s=>s.id===id).char).join('');
+      isCorrect = assembledStr === puzzleState.answer;
+      yourAnswer = assembledStr;
+      correctAnswer = item.data.answer.toUpperCase();
+      document.querySelectorAll('.chip').forEach(c=>c.disabled=true);
+    }
+
+    finishAnswer(isCorrect, yourAnswer, correctAnswer);
+  }
+
+  function revealAnswer(){
+    if(answered) return;
+    const item = queue[current];
+    let correctAnswer = '';
+    if(item.type==='mcq'){
+      correctAnswer = item.data.options[item.data.answerIndex];
+      document.querySelectorAll('#mcqOpts .opt').forEach((el,i)=>{ el.disabled=true; if(i===item.data.answerIndex) el.classList.add('correct'); });
+    }
+    if(item.type==='match'){
+      correctAnswer = item.data.pairs.map(p=>`${p.left} → ${p.right}`).join(', ');
+      document.querySelectorAll('#matchLeft .mitem, #matchRight .mitem').forEach(el=>el.disabled=true);
+    }
+    if(item.type==='fill'){
+      correctAnswer = item.data.answers[0];
+      document.getElementById('fillInput').disabled = true;
+    }
+    if(item.type==='puzzle'){
+      correctAnswer = item.data.answer.toUpperCase();
+      document.querySelectorAll('.chip').forEach(c=>c.disabled=true);
+    }
+    finishAnswer(false, '(skipped)', correctAnswer);
+  }
+
+  function finishAnswer(isCorrect, yourAnswer, correctAnswer){
+    answered = true;
+    const item = queue[current];
+    const pts = item.data.points || 10;
+    const fb = document.getElementById('feedback');
+    document.getElementById('revealBtn').style.display = 'none';
+    document.getElementById('submitBtn').style.display = 'none';
+    document.getElementById('nextBtn').style.display = 'inline-block';
+
+    if(isCorrect){
+      streak++;
+      let bonus = 0;
+      if(streak>0 && streak%3===0) bonus = 5;
+      score += pts + bonus;
+      item.result = 'correct';
+      fb.className = 'feedback show correct';
+      fb.innerHTML = bonus ? `🎉 Correct! +${pts} pts &nbsp;·&nbsp; 🔥 Streak bonus +${bonus}!` : `🎉 Correct! +${pts} pts`;
+    } else {
+      streak = 0;
+      item.result = 'wrong';
+      fb.className = 'feedback show wrong';
+      fb.innerHTML = `❌ Not quite — the correct answer was <b>${escapeHtml(correctAnswer)}</b>`;
+      mistakes.push({ type:item.type, questionText:item.data.question, yourAnswer, correctAnswer, points:pts, origData:item.data });
+    }
+    updateHud();
+  }
+
+  function nextQuestion(){
+    current++;
+    if(current >= queue.length){
+      showResults();
+    } else {
+      renderCurrentQuestion();
+    }
+  }
+
+  // ---------------- Results ----------------
+  function showResults(){
+    showScreen('screen-results');
+    const pct = totalPossible>0 ? Math.round((score/totalPossible)*100) : 0;
+    document.getElementById('resScore').textContent = score;
+    document.getElementById('resTotal').textContent = totalPossible;
+
+    let stars = 1;
+    if(pct>=80) stars=3; else if(pct>=50) stars=2; else stars=1;
+    document.getElementById('resStars').textContent = '⭐'.repeat(stars) + '☆'.repeat(3-stars);
+
+    let msg, sub;
+    if(pct>=90){ msg='🏆 Legendary run!'; sub='You absolutely crushed this quest.'; }
+    else if(pct>=70){ msg="🔥 You're on fire!"; sub='Strong performance — keep that momentum going.'; }
+    else if(pct>=50){ msg='💪 Solid momentum!'; sub="You're building real progress."; }
+    else if(pct>=30){ msg='🌱 Good start — keep leveling up!'; sub='Review your mistakes below and try again.'; }
+    else { msg='🚀 Every launch starts small.'; sub='Retry the mistakes below — you’ve got this.'; }
+    document.getElementById('resMsg').textContent = msg;
+    document.getElementById('resSub').textContent = sub;
+
+    const vault = document.getElementById('vaultList');
+    vault.innerHTML = '';
+    if(mistakes.length===0){
+      vault.innerHTML = '<div class="allcorrect">🎉 No mistakes — flawless run!</div>';
+      document.getElementById('retryBtn').style.display = 'none';
+    } else {
+      document.getElementById('retryBtn').style.display = 'inline-block';
+      mistakes.forEach(m=>{
+        const card = document.createElement('div');
+        card.className = 'mistake-card';
+        card.innerHTML = `<div class="mq">${escapeHtml(m.questionText)}</div>
+          <div class="row">Your answer: <span class="yours">${escapeHtml(m.yourAnswer)}</span></div>
+          <div class="row">Correct answer: <span class="correctans">${escapeHtml(m.correctAnswer)}</span></div>`;
+        vault.appendChild(card);
+      });
+    }
+
+    if(pct>=50) launchConfetti(pct>=90 ? 70 : 40);
+  }
+
+  function launchConfetti(count){
+    const colors = ['#FFB627','#FF6B6B','#21B8A5','#6C8CFF'];
+    const layer = document.createElement('div');
+    layer.className = 'confetti-layer';
+    document.body.appendChild(layer);
+    for(let i=0;i<count;i++){
+      const bit = document.createElement('div');
+      bit.className = 'confetti-bit';
+      bit.style.left = Math.random()*100+'vw';
+      bit.style.background = colors[i%colors.length];
+      bit.style.animationDuration = (2.2 + Math.random()*1.6)+'s';
+      bit.style.animationDelay = (Math.random()*0.4)+'s';
+      layer.appendChild(bit);
+    }
+    setTimeout(()=> layer.remove(), 4200);
+  }
+
+  function goHome(){ showScreen('screen-home'); }
+
+  // expose functions used by inline handlers
+  window.downloadTemplate = downloadTemplate;
+  window.loadDemo = loadDemo;
+  window.clearBank = clearBank;
+  window.startFullQuiz = startFullQuiz;
+  window.playAgainFull = playAgainFull;
+  window.retryMistakes = retryMistakes;
+  window.goHome = goHome;
+  window.addPairRow = addPairRow;
+  window.addManual = addManual;
+  window.submitAnswer = submitAnswer;
+  window.revealAnswer = revealAnswer;
+  window.nextQuestion = nextQuestion;
+  window.clearPuzzle = clearPuzzle;
+
+  updateBankLabel();
+})();
+</script>
+</body>
+</html>
